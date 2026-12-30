@@ -150,21 +150,26 @@ CRON_XML="/etc/cron.d/painel28-xml"
 if [ -d /etc/cron.d ]; then
     OWNER_CRON="$(stat -c '%U' "${APP_DIR}" 2>/dev/null || echo www-data)"
     [ "${OWNER_CRON}" = "root" ] && OWNER_CRON="www-data"
-    # Descobre a URL certa do painel: o vhost pode ter DocumentRoot = APP_DIR
-    # (painel na raiz, ex.: http://IP/crontab.php) ou o painel pode estar em
-    # /var/www/html/painel (ex.: http://IP/painel/crontab.php).
+    # Descobre a URL certa do painel TESTANDO de verdade (HTTP 200):
+    #   - painel na raiz do vhost          -> http://127.0.0.1/crontab.php
+    #   - painel em /var/www/html/painel   -> http://127.0.0.1/painel/crontab.php
+    # Tambem tenta o IP da maquina, caso o vhost so responda por ele.
     WEB_PATH=""
     for CAND in "" "painel/"; do
-        CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://127.0.0.1/${CAND}crontab.php" || echo 000)"
-        if [ "${CODE}" = "200" ]; then
-            WEB_PATH="${CAND}"
-            break
-        fi
+        for HOST in "127.0.0.1" "$(hostname -I 2>/dev/null | awk '{print $1}')"; do
+            [ -z "${HOST}" ] && continue
+            CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://${HOST}/${CAND}crontab.php" || echo 000)"
+            if [ "${CODE}" = "200" ]; then
+                WEB_PATH="${CAND}"
+                break 2
+            fi
+        done
     done
     if [ -z "${WEB_PATH}" ]; then
         WEB_PATH="${APP_DIR#/var/www/html}"
         WEB_PATH="${WEB_PATH#/}"
         [ -n "${WEB_PATH}" ] && WEB_PATH="${WEB_PATH}/"
+        warn "Nao confirmei a URL do crontab.php por HTTP; usando http://127.0.0.1/${WEB_PATH}crontab.php"
     fi
     log "URL do cron: http://127.0.0.1/${WEB_PATH}crontab.php"
     cat > "${CRON_XML}" <<EOF
