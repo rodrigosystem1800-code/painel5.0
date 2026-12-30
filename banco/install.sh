@@ -146,6 +146,14 @@ mysql -uroot < "$SQL_FILE" || die "Falha ao importar $SQL_FILE"
 TABLES=$(mysql -uroot -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema IN ('${DB_NAME_GERAL}','${DB_NAME_USER}','${DB_NAME_ACESSOS}');")
 ok "Banco importado: $TABLES tabelas."
 
+# Colunas que faltam no dump (somente ADD COLUMN IF NOT EXISTS, nao apaga dados)
+for SQL_FIX in "$SCRIPT_DIR/fix_colunas_v29.sql" "$SCRIPT_DIR/fix_colunas_v31.sql"; do
+    if [ -f "$SQL_FIX" ]; then
+        mysql -uroot < "$SQL_FIX" 2>/dev/null && ok "Colunas conferidas: $(basename "$SQL_FIX")" \
+            || warn "Nao consegui aplicar $(basename "$SQL_FIX")"
+    fi
+done
+
 # ----------------------------- 5. Config do painel ---------------------------
 log "6/8  Ajustando DadosServidor.php..."
 CFG="$APP_DIR/DadosServidor.php"
@@ -234,9 +242,17 @@ fi
 # EnviarVerificarXmL.php, chamado pelo crontab.php. Sem este cron o XML nunca
 # e atualizado.
 if [ -d /etc/cron.d ]; then
-    WEB_PATH="${APP_DIR#/var/www/html}"
-    WEB_PATH="${WEB_PATH#/}"
-    [ -n "${WEB_PATH}" ] && WEB_PATH="${WEB_PATH}/"
+    # Descobre a URL certa do painel (DocumentRoot = APP_DIR -> raiz, ou /painel/)
+    WEB_PATH=""
+    for CAND in "" "painel/"; do
+        CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://127.0.0.1/${CAND}crontab.php" || echo 000)"
+        if [ "${CODE}" = "200" ]; then WEB_PATH="${CAND}"; break; fi
+    done
+    if [ -z "${WEB_PATH}" ]; then
+        WEB_PATH="${APP_DIR#/var/www/html}"
+        WEB_PATH="${WEB_PATH#/}"
+        [ -n "${WEB_PATH}" ] && WEB_PATH="${WEB_PATH}/"
+    fi
     cat > /etc/cron.d/painel28-xml <<EOF
 # Painel 5.0 - atualizacao do XML (gerado pelo install.sh)
 SHELL=/bin/sh

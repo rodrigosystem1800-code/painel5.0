@@ -123,21 +123,23 @@ ok "Copiados: ${COPIED} arquivo(s)  |  protegidos (nao tocados): ${SKIPPED}"
 # O script SO ADICIONA colunas que faltam (ADD COLUMN IF NOT EXISTS):
 # nao apaga, nao altera e nao apaga nenhum dado. Pode rodar varias vezes.
 log "Verificando colunas que faltam no banco (somente ADD COLUMN IF NOT EXISTS) ..."
-SQL_FIX="${TMP_DIR}/fix_colunas_v29.sql"
-if curl -fsSL --retry 3 --retry-delay 2 -o "${SQL_FIX}" "${BASE_URL}/banco/fix_colunas_v29.sql"; then
-    if command -v mysql >/dev/null 2>&1; then
-        if mysql -uroot < "${SQL_FIX}" 2>/dev/null; then
-            ok "Colunas conferidas (nenhum dado foi apagado ou alterado)."
+for SQL_NAME in fix_colunas_acesso.sql fix_colunas_v29.sql fix_colunas_v31.sql; do
+    SQL_FIX="${TMP_DIR}/${SQL_NAME}"
+    if curl -fsSL --retry 3 --retry-delay 2 -o "${SQL_FIX}" "${BASE_URL}/banco/${SQL_NAME}"; then
+        if command -v mysql >/dev/null 2>&1; then
+            if mysql -uroot < "${SQL_FIX}" 2>/dev/null; then
+                ok "Colunas conferidas (${SQL_NAME}) - nenhum dado foi apagado ou alterado."
+            else
+                warn "Nao consegui aplicar ${SQL_NAME} automaticamente."
+                warn "Rode manualmente:  mysql -uroot < ${SQL_FIX}"
+            fi
         else
-            warn "Nao consegui aplicar a correcao de colunas automaticamente."
-            warn "Rode manualmente:  mysql -uroot < ${SQL_FIX}"
+            warn "mysql nao encontrado - pulei a correcao de colunas."
         fi
     else
-        warn "mysql nao encontrado - pulei a correcao de colunas."
+        warn "Nao consegui baixar ${BASE_URL}/banco/${SQL_NAME} (pulado)."
     fi
-else
-    warn "Nao consegui baixar ${BASE_URL}/banco/fix_colunas_v29.sql (pulado)."
-fi
+done
 
 # ----------------------------- 4c) cron do XML -------------------------------
 # O XML (xml.php) so mostra os usuarios marcados com xml='S'. Quem marca e o
@@ -148,9 +150,23 @@ CRON_XML="/etc/cron.d/painel28-xml"
 if [ -d /etc/cron.d ]; then
     OWNER_CRON="$(stat -c '%U' "${APP_DIR}" 2>/dev/null || echo www-data)"
     [ "${OWNER_CRON}" = "root" ] && OWNER_CRON="www-data"
-    WEB_PATH="${APP_DIR#/var/www/html}"
-    WEB_PATH="${WEB_PATH#/}"
-    [ -n "${WEB_PATH}" ] && WEB_PATH="${WEB_PATH}/"
+    # Descobre a URL certa do painel: o vhost pode ter DocumentRoot = APP_DIR
+    # (painel na raiz, ex.: http://IP/crontab.php) ou o painel pode estar em
+    # /var/www/html/painel (ex.: http://IP/painel/crontab.php).
+    WEB_PATH=""
+    for CAND in "" "painel/"; do
+        CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://127.0.0.1/${CAND}crontab.php" || echo 000)"
+        if [ "${CODE}" = "200" ]; then
+            WEB_PATH="${CAND}"
+            break
+        fi
+    done
+    if [ -z "${WEB_PATH}" ]; then
+        WEB_PATH="${APP_DIR#/var/www/html}"
+        WEB_PATH="${WEB_PATH#/}"
+        [ -n "${WEB_PATH}" ] && WEB_PATH="${WEB_PATH}/"
+    fi
+    log "URL do cron: http://127.0.0.1/${WEB_PATH}crontab.php"
     cat > "${CRON_XML}" <<EOF
 # Painel 5.0 - atualizacao do XML (gerado pelo atualizar.sh)
 SHELL=/bin/sh
