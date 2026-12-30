@@ -3,7 +3,7 @@
 Instalador automático do Painel 5.0 (tema 3D / Dark Glass) para Ubuntu.
 Apache + PHP 8 + MariaDB, com banco de dados completo e backup automático.
 
-> **Repositório PRIVADO** — só o proprietário tem acesso.
+> **Repositório PÚBLICO** — instalação em 1 comando, sem token.
 
 ## Instalação em 1 comando (sem token, sem nada manual)
 
@@ -11,12 +11,9 @@ Apache + PHP 8 + MariaDB, com banco de dados completo e backup automático.
 curl -fsSL https://raw.githubusercontent.com/rodrigosystem1800-code/painel5.0/main/instalar.sh | sudo bash
 ```
 
-O `instalar.sh` baixa o pacote sozinho, descompacta em `/tmp/painel` e chama o
-`banco/install.sh`, que instala Apache + PHP 8 + MariaDB, cria as 3 bases,
-importa o dump e configura o painel.
-
-> O repositório é privado, então esse comando só funciona com um token do GitHub
-> (veja abaixo). Sem token, use o pacote pelo PuTTY.
+O `instalar.sh` baixa tudo sozinho do GitHub (scripts, banco e pacote do painel),
+descompacta em `/tmp/painel` e chama o `banco/install.sh`, que instala
+Apache + PHP 8 + MariaDB, cria as 3 bases, importa o dump e configura o painel.
 
 ## Instalação pelo PuTTY (pacote local, funciona sempre)
 
@@ -32,24 +29,6 @@ pscp painel5.0-instalador.zip root@SEU-IP:/tmp/
 sudo apt-get install -y unzip
 cd /tmp && sudo unzip -o painel5.0-instalador.zip -d /tmp/painel
 sudo bash /tmp/painel/instalar.sh
-```
-
-## Instalação por 1 comando (repositório privado, precisa de token)
-
-Crie um token em GitHub → Settings → Developer settings → Personal access tokens
-(escopo `repo`), e rode:
-
-```bash
-curl -fsSL -H "Authorization: token SEU_TOKEN" \
-  https://raw.githubusercontent.com/rodrigosystem1800-code/painel5.0/main/instalar.sh | sudo bash
-```
-
-Ou, com o token em variável:
-
-```bash
-export GH_TOKEN=SEU_TOKEN
-curl -fsSL -H "Authorization: token $GH_TOKEN" \
-  https://raw.githubusercontent.com/rodrigosystem1800-code/painel5.0/main/instalar.sh | sudo bash
 ```
 
 ## Acesso

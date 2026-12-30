@@ -1,28 +1,19 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  Painel 5.0 - instalador automatico (1 comando)
+#  Painel 5.0 - instalador automatico (1 comando, sem token)
 #
 #  Modo A - pacote ja enviado pelo PuTTY (funciona sempre, sem internet):
 #     sudo bash /tmp/painel/instalar.sh
 #
-#  Modo B - baixar tudo sozinho (links publicos, sem token):
+#  Modo B - baixar tudo sozinho do GitHub (repositorio publico, sem token):
 #     curl -fsSL https://raw.githubusercontent.com/rodrigosystem1800-code/painel5.0/main/instalar.sh | sudo bash
-#
-#  Modo C - baixar do GitHub privado (precisa de token):
-#     curl -fsSL -H "Authorization: token SEU_TOKEN" \
-#       https://raw.githubusercontent.com/rodrigosystem1800-code/painel5.0/main/instalar.sh | sudo bash
 # =============================================================================
 set -euo pipefail
 
 REPO_OWNER="${REPO_OWNER:-rodrigosystem1800-code}"
 REPO_NAME="${REPO_NAME:-painel5.0}"
 REPO_BRANCH="${REPO_BRANCH:-main}"
-GH_TOKEN="${GH_TOKEN:-}"
 BASE_URL="https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${REPO_BRANCH}"
-
-# Links publicos do pacote (funcionam sem token)
-STATIC_BASE="https://static.teamily.ai/sites/c9929309-6e75-465a-bf53-b2778882cbdb/documents"
-ZIP_URL="${STATIC_BASE}/painel28-tema3d_v18/painel5.0-instalador.zip"
 
 WORK_DIR="/tmp/painel"
 ZIP_LOCAL="${WORK_DIR}/painel5.0-instalador.zip"
@@ -45,34 +36,25 @@ if [ -f "${ZIP_LOCAL}" ]; then
     chmod +x "${WORK_DIR}/banco/"*.sh 2>/dev/null || true
     ok "Arquivos prontos em ${WORK_DIR}"
 else
-    # ------------------------- Modo B: baixar o pacote (link publico) --------
-    log "Baixando o pacote do painel para ${WORK_DIR} ..."
-    mkdir -p "${WORK_DIR}"
-    if curl -fsSL --retry 3 --retry-delay 2 -o "${ZIP_LOCAL}" "${ZIP_URL}"; then
-        ok "Pacote baixado ($(du -h "${ZIP_LOCAL}" | cut -f1))"
-        log "Descompactando em ${WORK_DIR} ..."
-        unzip -o -q "${ZIP_LOCAL}" -d "${WORK_DIR}"
-        chmod +x "${WORK_DIR}/banco/"*.sh 2>/dev/null || true
-        ok "Arquivos prontos em ${WORK_DIR}"
-    else
-        # --------------------- Modo C: GitHub privado (token) ----------------
-        [ -n "${GH_TOKEN}" ] || die "Nao consegui baixar o pacote. Envie o ZIP pelo PuTTY para ${ZIP_LOCAL} e rode: sudo bash $0"
-        log "Baixando os arquivos do GitHub (privado) para ${WORK_DIR} ..."
-        mkdir -p "${WORK_DIR}/banco"
-        AUTH=(-H "Authorization: token ${GH_TOKEN}")
-        FILES=(
-            "banco/install.sh" "banco/backup.sh" "banco/https.sh"
-            "banco/painel28_completo.sql" "banco/LEIA-ME.txt"
-            "painel5.0-tema3d.zip" "tutorial_instalacao_painel28.pdf"
-        )
-        for f in "${FILES[@]}"; do
-            log "  -> ${f}"
-            curl -fsSL --retry 3 --retry-delay 2 "${AUTH[@]}" -o "${WORK_DIR}/${f}" "${BASE_URL}/${f}" \
-                || die "Falha ao baixar ${f} de ${BASE_URL}/${f}"
-        done
-        chmod +x "${WORK_DIR}/banco/"*.sh
-        ok "Arquivos baixados em ${WORK_DIR}"
-    fi
+    # ------------------------- Modo B: baixar tudo do GitHub (publico) -------
+    log "Baixando os arquivos do painel do GitHub para ${WORK_DIR} ..."
+    mkdir -p "${WORK_DIR}/banco"
+    FILES=(
+        "banco/install.sh"
+        "banco/backup.sh"
+        "banco/https.sh"
+        "banco/painel28_completo.sql"
+        "banco/LEIA-ME.txt"
+        "painel5.0-tema3d.zip"
+        "tutorial_instalacao_painel28.pdf"
+    )
+    for f in "${FILES[@]}"; do
+        log "  -> ${f}"
+        curl -fsSL --retry 3 --retry-delay 2 -o "${WORK_DIR}/${f}" "${BASE_URL}/${f}" \
+            || die "Falha ao baixar ${f} de ${BASE_URL}/${f}"
+    done
+    chmod +x "${WORK_DIR}/banco/"*.sh
+    ok "Arquivos baixados em ${WORK_DIR}"
 fi
 
 # ----------------------------- Instalacao ------------------------------------
