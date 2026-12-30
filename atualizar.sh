@@ -139,6 +139,30 @@ else
     warn "Nao consegui baixar ${BASE_URL}/banco/fix_colunas_v29.sql (pulado)."
 fi
 
+# ----------------------------- 4c) cron do XML -------------------------------
+# O XML (xml.php) so mostra os usuarios marcados com xml='S'. Quem marca e o
+# EnviarVerificarXmL.php, chamado pelo crontab.php. Sem esse cron agendado o
+# XML nunca e atualizado. Aqui agendamos o crontab.php a cada minuto.
+log "Agendando o cron do XML (crontab.php a cada minuto) ..."
+CRON_XML="/etc/cron.d/painel28-xml"
+if [ -d /etc/cron.d ]; then
+    OWNER_CRON="$(stat -c '%U' "${APP_DIR}" 2>/dev/null || echo www-data)"
+    [ "${OWNER_CRON}" = "root" ] && OWNER_CRON="www-data"
+    WEB_PATH="${APP_DIR#/var/www/html}"
+    WEB_PATH="${WEB_PATH#/}"
+    [ -n "${WEB_PATH}" ] && WEB_PATH="${WEB_PATH}/"
+    cat > "${CRON_XML}" <<EOF
+# Painel 5.0 - atualizacao do XML (gerado pelo atualizar.sh)
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+* * * * * ${OWNER_CRON} curl -s --max-time 60 "http://127.0.0.1/${WEB_PATH}crontab.php" >/dev/null 2>&1
+EOF
+    chmod 644 "${CRON_XML}"
+    ok "Cron do XML instalado em ${CRON_XML} (a cada minuto)."
+else
+    warn "/etc/cron.d nao encontrado - agende manualmente o crontab.php."
+fi
+
 # ----------------------------- 5) permissoes ---------------------------------
 # mantem o dono do painel (normalmente www-data) e deixa os .sh executaveis
 OWNER="$(stat -c '%U:%G' "${APP_DIR}" 2>/dev/null || echo '')"

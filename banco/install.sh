@@ -229,6 +229,26 @@ else
     BACKUP_CRON_OK=0
 fi
 
+# ----------------------------- 7b. Cron do XML -------------------------------
+# O XML (xml.php) so lista usuarios marcados com xml='S'. Quem marca e o
+# EnviarVerificarXmL.php, chamado pelo crontab.php. Sem este cron o XML nunca
+# e atualizado.
+if [ -d /etc/cron.d ]; then
+    WEB_PATH="${APP_DIR#/var/www/html}"
+    WEB_PATH="${WEB_PATH#/}"
+    [ -n "${WEB_PATH}" ] && WEB_PATH="${WEB_PATH}/"
+    cat > /etc/cron.d/painel28-xml <<EOF
+# Painel 5.0 - atualizacao do XML (gerado pelo install.sh)
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+* * * * * www-data curl -s --max-time 60 "http://127.0.0.1/${WEB_PATH}crontab.php" >/dev/null 2>&1
+EOF
+    chmod 644 /etc/cron.d/painel28-xml
+    ok "Cron do XML agendado (crontab.php a cada minuto)."
+else
+    warn "/etc/cron.d nao encontrado - agende manualmente o crontab.php."
+fi
+
 # ----------------------------- Resumo ----------------------------------------
 SERVER_IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 [ -n "$SERVER_IP" ] || SERVER_IP="SEU-IP"

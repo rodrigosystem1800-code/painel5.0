@@ -105,3 +105,21 @@ esse arquivo automaticamente, e o `painel28_completo.sql` já vem com as colunas
 
 Depois de atualizar, a tela do CSP mostra as configurações e o botão
 "Adicionar" cadastra um CSP normalmente.
+
+## Notas da versão v30 — correção do XML não gerado
+
+Causa: o XML (`xml.php`) só lista usuários com `xml = 'S'`, e quem marca isso é o
+`EnviarVerificarXmL.php`, chamado pelo `crontab.php`. Dois defeitos impediam o XML:
+
+- `EnviarVerificarXmL.php` fazia `bindParam(':usuario', ...)` numa consulta que não
+  tem `:usuario` → erro 500 (`Invalid parameter number`) e o script morria antes de
+  marcar qualquer usuário.
+- `LeituraTxt()`/`CriarTxt()` abriam `xml.txt` sem verificar se o arquivo existe →
+  erro fatal (`fgets(): Argument #1 must be of type resource, bool given`) na
+  primeira execução, quando `xml.txt` ainda não existe.
+- O `crontab.php` nunca era agendado no cron (nem na instalação nem na atualização),
+  então o XML nunca era atualizado.
+
+Correção: `functions.php` (LeituraTxt/CriarTxt tolerantes a arquivo ausente),
+`EnviarVerificarXmL.php` (bindParam removido), e o `atualizar.sh` / `banco/install.sh`
+agora criam `/etc/cron.d/painel28-xml` chamando `crontab.php` a cada minuto.
