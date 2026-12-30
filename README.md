@@ -15,6 +15,21 @@ O `instalar.sh` baixa tudo sozinho do GitHub (scripts, banco e pacote do painel)
 descompacta em `/tmp/painel` e chama o `banco/install.sh`, que instala
 Apache + PHP 8 + MariaDB, cria as 3 bases, importa o dump e configura o painel.
 
+## Atualizar um painel já instalado (sem tocar no banco)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/rodrigosystem1800-code/painel5.0/main/atualizar.sh | sudo bash
+```
+
+O `atualizar.sh` baixa o `painel5.0-tema3d.zip` do GitHub, faz backup de todos os
+arquivos que serão substituídos em `/var/www/html/painel_backups/atualizacao-<data>/`
+e copia os arquivos novos para `/var/www/html/painel`.
+
+- **Não** reinstala o banco, **não** importa SQL, **não** apaga arquivos que não existem no pacote
+- **Não** toca em `DadosServidor.php`, `conexao.php` nem `config-captcha.php`
+- Variáveis opcionais: `APP_DIR=/var/www/html/painel`, `ZIP_LOCAL=/tmp/painel5.0-tema3d.zip`, `REPO_BRANCH=main`
+- Para voltar atrás: `sudo cp -a /var/www/html/painel_backups/atualizacao-<data>/. /var/www/html/painel/`
+
 ## Instalação pelo PuTTY (pacote local, funciona sempre)
 
 1. Baixe o `painel5.0-instalador.zip` e envie para o servidor:
@@ -49,6 +64,7 @@ sudo bash /tmp/painel/banco/https.sh seu.dominio.com seu@email.com
 | Arquivo | Descrição |
 |---|---|
 | `instalar.sh` | Instalador automático (pacote local ou GitHub) |
+| `atualizar.sh` | Atualizador de painel já instalado (sem tocar no banco) |
 | `painel5.0-tema3d.zip` | Pacote do painel (código PHP) |
 | `painel5.0-instalador.zip` | Pacote único para envio via PuTTY |
 | `banco/install.sh` | Instalador do servidor (Apache, PHP, MariaDB) |
