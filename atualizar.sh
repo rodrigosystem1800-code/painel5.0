@@ -116,6 +116,29 @@ while IFS= read -r -d '' f; do
 done < <(find "${SRC_DIR}" -type f -print0)
 ok "Copiados: ${COPIED} arquivo(s)  |  protegidos (nao tocados): ${SKIPPED}"
 
+# ----------------------------- 4b) colunas que faltam no banco ---------------
+# O dump do banco nao trazia algumas colunas que o codigo consulta
+# (ex.: ServidorcspAdicionar, data_premio). Sem elas a tela do CSP fica em
+# branco e a listagem de grupos da erro 500.
+# O script SO ADICIONA colunas que faltam (ADD COLUMN IF NOT EXISTS):
+# nao apaga, nao altera e nao apaga nenhum dado. Pode rodar varias vezes.
+log "Verificando colunas que faltam no banco (somente ADD COLUMN IF NOT EXISTS) ..."
+SQL_FIX="${TMP_DIR}/fix_colunas_v29.sql"
+if curl -fsSL --retry 3 --retry-delay 2 -o "${SQL_FIX}" "${BASE_URL}/banco/fix_colunas_v29.sql"; then
+    if command -v mysql >/dev/null 2>&1; then
+        if mysql -uroot < "${SQL_FIX}" 2>/dev/null; then
+            ok "Colunas conferidas (nenhum dado foi apagado ou alterado)."
+        else
+            warn "Nao consegui aplicar a correcao de colunas automaticamente."
+            warn "Rode manualmente:  mysql -uroot < ${SQL_FIX}"
+        fi
+    else
+        warn "mysql nao encontrado - pulei a correcao de colunas."
+    fi
+else
+    warn "Nao consegui baixar ${BASE_URL}/banco/fix_colunas_v29.sql (pulado)."
+fi
+
 # ----------------------------- 5) permissoes ---------------------------------
 # mantem o dono do painel (normalmente www-data) e deixa os .sh executaveis
 OWNER="$(stat -c '%U:%G' "${APP_DIR}" 2>/dev/null || echo '')"

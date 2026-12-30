@@ -87,3 +87,21 @@ RSTV — 74999738273
 - Item ativo do menu lateral destacado em roxo
 - Login: fundo #090D1A, cena 3D isométrica, cartão glassmorphism
 - Somente visual: rotas, menu, botões, SQL, auth e RPA não foram alterados
+
+## Notas da versão v29 — correção da tela do CSP e da listagem de grupos
+
+Causa: o dump do banco não trazia algumas colunas que o código PHP consulta.
+
+- `painel_acessos.servidorcsp` não tinha `ServidorcspAdicionar`, `ServidorcspConfig`,
+  `ServidorcspInfo`, `ServidorcspBloquear`, `ServidorcspEditar`, `ServidorcspExcluir`
+  → a tela do CSP ficava em branco (erro `Unknown column 'ServidorcspAdicionar'`).
+- `painel_user.admin` não tinha `data_premio`, `conexao`, `xml`, `grupo`, `PrePago`
+  (e `rev`/`teste`/`usuario` também estavam sem algumas)
+  → a listagem de grupos dava erro 500 no DataTables (`Unknown column 'data_premio'`).
+
+Correção: `banco/fix_colunas_v29.sql` — só faz `ADD COLUMN IF NOT EXISTS`
+(não apaga nem altera dados; pode rodar várias vezes). O `atualizar.sh` aplica
+esse arquivo automaticamente, e o `painel28_completo.sql` já vem com as colunas.
+
+Depois de atualizar, a tela do CSP mostra as configurações e o botão
+"Adicionar" cadastra um CSP normalmente.
