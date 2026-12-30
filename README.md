@@ -1,6 +1,6 @@
 # Painel 5.0 — Tema 3D
 
-Instalador automático do Painel 5.0 (tema 3D / Dark Glass) para Ubuntu.
+Instalador automático do Painel 5.0 (tema 3D) para Ubuntu.
 Apache + PHP 8 + MariaDB, com banco de dados completo e backup automático.
 
 > **Repositório PÚBLICO** — instalação em 1 comando, sem token.
@@ -62,3 +62,12 @@ sudo bash /tmp/painel/banco/https.sh seu.dominio.com seu@email.com
 ## Contato
 
 RSTV — 74999738273
+
+## Notas da versão v26
+
+- Área interna clara (#EEF2F7) com cards brancos e sombra 3D suave
+- Sidebar escura em degradê azul-marinho/roxo com "CSPAINEL" em laranja
+- Topbar escura translúcida com cápsula "Administrador" em laranja
+- Item ativo do menu lateral destacado em roxo
+- Login: fundo #090D1A, cena 3D isométrica, cartão glassmorphism
+- Somente visual: rotas, menu, botões, SQL, auth e RPA não foram alterados
