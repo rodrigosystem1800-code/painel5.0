@@ -44,6 +44,7 @@ else
         "banco/backup.sh"
         "banco/https.sh"
         "banco/painel28_completo.sql"
+        "banco/fix_colunas_acesso.sql"
         "banco/LEIA-ME.txt"
         "painel5.0-tema3d.zip"
         "tutorial_instalacao_painel28.pdf"
