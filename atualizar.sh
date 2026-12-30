@@ -123,7 +123,7 @@ ok "Copiados: ${COPIED} arquivo(s)  |  protegidos (nao tocados): ${SKIPPED}"
 # O script SO ADICIONA colunas que faltam (ADD COLUMN IF NOT EXISTS):
 # nao apaga, nao altera e nao apaga nenhum dado. Pode rodar varias vezes.
 log "Verificando colunas que faltam no banco (somente ADD COLUMN IF NOT EXISTS) ..."
-for SQL_NAME in fix_colunas_acesso.sql fix_colunas_v29.sql fix_colunas_v31.sql; do
+for SQL_NAME in fix_colunas_acesso.sql fix_colunas_v29.sql fix_colunas_v31.sql fix_colunas_v33.sql; do
     SQL_FIX="${TMP_DIR}/${SQL_NAME}"
     if curl -fsSL --retry 3 --retry-delay 2 -o "${SQL_FIX}" "${BASE_URL}/banco/${SQL_NAME}"; then
         if command -v mysql >/dev/null 2>&1; then

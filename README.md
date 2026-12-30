@@ -124,20 +124,21 @@ Correção: `functions.php` (LeituraTxt/CriarTxt tolerantes a arquivo ausente),
 `EnviarVerificarXmL.php` (bindParam removido), e o `atualizar.sh` / `banco/install.sh`
 agora criam `/etc/cron.d/painel28-xml` chamando `crontab.php` a cada minuto.
 
-## Notas da versão v32 — botão "Gerar XML agora" na tela do CSP
+## v33 — tela "Servidor CSP → Configurações" (chave de comunicação)
 
-Na tela do CSP (index.php?p=csp) agora existe o botão **Gerar XML agora**
-(verde, ao lado de "Configurações"). Ele chama `EnviarGerarXML.php`, que:
+A tela de Configurações do CSP abria em branco quando a tabela `painel_config`
+não existia (ou estava sem colunas / sem a linha de configuração): o `SELECT`
+do modal falhava e o PHP morria antes de montar o formulário.
 
-- percorre todos os usuários e testes e aplica a mesma regra do
-  `EnviarVerificarXmL.php` (bloqueado, vencido, árvore de bloqueio) para marcar
-  `xml = 'S'` / `'N'`;
-- zera o cursor do `xml.txt` para o cron recomeçar do início;
-- devolve a mensagem "XML gerado com sucesso! N usuário(s) no XML (M atualizar)."
-
-O botão só aparece para quem tem a permissão `ServidorcspConfig = 'S'`
-(a mesma de "Configurações"), e o `EnviarGerarXML.php` também confere essa
-permissão no servidor — sem ela, redireciona para o login/index.
-
-Arquivos alterados: `csp.php` (botão + função JS), `EnviarGerarXML.php` (novo),
-`idioma/br.php`, `idioma/en.php`, `idioma/es.php` (textos GerarXML/XMLGeradoOk/XMLGeradoErro).
+- `ScriptModalConfigPainel.php` agora **cria o que falta** (tabela, colunas e a
+  linha única) antes de ler a configuração — só `CREATE TABLE IF NOT EXISTS` e
+  `ADD COLUMN IF NOT EXISTS`, não apaga nada.
+- O modal mostra os campos **Senha XML**, **Deskeys**, **Bloquear por IP?** e
+  **IP Permitido**, e um campo **Chave de comunicação** com o link
+  `xml.php?key=<md5 da senha>` que o CSP usa.
+- Novo botão **Gerar chave** (`GerarChaveCSP.php`): cria uma senha nova de 16
+  caracteres, grava em `painel_config` e devolve o link já com a chave nova.
+  Exige a permissão `ServidorcspConfig`.
+- `EnviarEditarConfig.php` também faz o auto-reparo antes de salvar.
+- Novo `banco/fix_colunas_v33.sql` (aplicado pelo `atualizar.sh` e pelo
+  `instalar.sh`).

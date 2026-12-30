@@ -47,6 +47,7 @@ else
         "banco/fix_colunas_acesso.sql"
         "banco/fix_colunas_v29.sql"
         "banco/fix_colunas_v31.sql"
+        "banco/fix_colunas_v33.sql"
         "banco/LEIA-ME.txt"
         "painel5.0-tema3d.zip"
         "tutorial_instalacao_painel28.pdf"

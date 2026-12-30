@@ -147,7 +147,7 @@ TABLES=$(mysql -uroot -N -e "SELECT COUNT(*) FROM information_schema.tables WHER
 ok "Banco importado: $TABLES tabelas."
 
 # Colunas que faltam no dump (somente ADD COLUMN IF NOT EXISTS, nao apaga dados)
-for SQL_FIX in "$SCRIPT_DIR/fix_colunas_v29.sql" "$SCRIPT_DIR/fix_colunas_v31.sql"; do
+for SQL_FIX in "$SCRIPT_DIR/fix_colunas_v29.sql" "$SCRIPT_DIR/fix_colunas_v31.sql" "$SCRIPT_DIR/fix_colunas_v33.sql"; do
     if [ -f "$SQL_FIX" ]; then
         mysql -uroot < "$SQL_FIX" 2>/dev/null && ok "Colunas conferidas: $(basename "$SQL_FIX")" \
             || warn "Nao consegui aplicar $(basename "$SQL_FIX")"
