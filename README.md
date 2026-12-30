@@ -123,3 +123,21 @@ Causa: o XML (`xml.php`) só lista usuários com `xml = 'S'`, e quem marca isso 
 Correção: `functions.php` (LeituraTxt/CriarTxt tolerantes a arquivo ausente),
 `EnviarVerificarXmL.php` (bindParam removido), e o `atualizar.sh` / `banco/install.sh`
 agora criam `/etc/cron.d/painel28-xml` chamando `crontab.php` a cada minuto.
+
+## Notas da versão v32 — botão "Gerar XML agora" na tela do CSP
+
+Na tela do CSP (index.php?p=csp) agora existe o botão **Gerar XML agora**
+(verde, ao lado de "Configurações"). Ele chama `EnviarGerarXML.php`, que:
+
+- percorre todos os usuários e testes e aplica a mesma regra do
+  `EnviarVerificarXmL.php` (bloqueado, vencido, árvore de bloqueio) para marcar
+  `xml = 'S'` / `'N'`;
+- zera o cursor do `xml.txt` para o cron recomeçar do início;
+- devolve a mensagem "XML gerado com sucesso! N usuário(s) no XML (M atualizar)."
+
+O botão só aparece para quem tem a permissão `ServidorcspConfig = 'S'`
+(a mesma de "Configurações"), e o `EnviarGerarXML.php` também confere essa
+permissão no servidor — sem ela, redireciona para o login/index.
+
+Arquivos alterados: `csp.php` (botão + função JS), `EnviarGerarXML.php` (novo),
+`idioma/br.php`, `idioma/en.php`, `idioma/es.php` (textos GerarXML/XMLGeradoOk/XMLGeradoErro).
